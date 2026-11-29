@@ -43,7 +43,6 @@ static const char folder_menu_xml[]=
   "<placeholder name='ph1'>"
     "<menuitem action='NewTab'/>"
     "<menuitem action='NewWin'/>"
-    "<menuitem action='OpenInOtherPane'/>"
     "<menuitem action='OpenInNewPane'/>"
     "<menuitem action='Term'/>"
     "<menuitem action='AsRoot'/>"
@@ -55,7 +54,6 @@ static void on_open_in_new_tab(GtkAction* act, FmMainWin* win);
 static void on_open_in_new_win(GtkAction* act, FmMainWin* win);
 static void on_open_folder_in_terminal(GtkAction* act, FmMainWin* win);
 static void on_open_folder_as_root(GtkAction* act, FmMainWin* win);
-static void on_open_in_other_pane(GtkAction* act, FmMainWin* win);
 static void on_open_in_new_pane(GtkAction* act, FmMainWin* win);
 
 /* Action entries for popup menu entries above */
@@ -63,7 +61,6 @@ static GtkActionEntry folder_menu_actions[]=
 {
     {"NewTab", "tab-new", N_("Open in New T_ab"), NULL, NULL, G_CALLBACK(on_open_in_new_tab)},
     {"NewWin", GTK_STOCK_NEW, N_("Open in New Win_dow"), NULL, NULL, G_CALLBACK(on_open_in_new_win)},
-    {"OpenInOtherPane", NULL, N_("Open in Other _Pane"), NULL, NULL, G_CALLBACK(on_open_in_other_pane)},
     {"OpenInNewPane", NULL, N_("Open in New Pan_e"), NULL, NULL, G_CALLBACK(on_open_in_new_pane)},
     {"Search", GTK_STOCK_FIND, NULL, NULL, NULL, NULL},
     {"Term", "utilities-terminal", N_("Open in Termina_l"), NULL, NULL, G_CALLBACK(on_open_folder_in_terminal)},
@@ -1306,25 +1303,6 @@ static FmPath *popup_get_path(GtkAction *act, FmMainWin *win)
     if (!path && win->current_page)
         path = fm_tab_page_get_cwd(win->current_page);
     return path;
-}
-
-static void on_open_in_other_pane(GtkAction* act, FmMainWin* win)
-{
-    FmTabPage *page = win->current_page;
-    guint n, active, target;
-    FmPath *path = popup_get_path(act, win);
-
-    if (!page || !path)
-        return;
-    n = fm_tab_page_get_n_panes(page);
-    active = fm_tab_page_get_active_pane(page);
-    if (n < 2)
-        target = 1;
-    else
-        target = (active + 1) % n;
-    fm_path_ref(path);
-    fm_main_win_open_in_pane(win, path, target);
-    fm_path_unref(path);
 }
 
 static void on_open_in_new_pane(GtkAction* act, FmMainWin* win)
