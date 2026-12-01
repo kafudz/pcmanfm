@@ -50,7 +50,7 @@ void pcmanfm_modern_ui_init(void)
                    "    margin: 0 1px;\n"
                    "    padding: 3px 6px;\n"
                    "    border: 1px solid transparent;\n"
-                   "    border-radius: 5px;\n"
+                   "    border-radius: 0;\n"
                    "    background-color: transparent;\n"
                    "    background-image: none;\n"
                    "    box-shadow: none;\n"
@@ -86,7 +86,7 @@ void pcmanfm_modern_ui_init(void)
                    "    outline-style: solid;\n"
                    "    outline-width: 2px;\n"
                    "    outline-offset: 2px;\n"
-                   "    -gtk-outline-radius: 5px;\n"
+                   "    -gtk-outline-radius: 0;\n"
                    "}\n");
 
 #if GTK_CHECK_VERSION(3, 20, 0)
@@ -97,7 +97,7 @@ void pcmanfm_modern_ui_init(void)
                    "    border-color: @theme_selected_bg_color;\n"
                    "    border-style: solid;\n"
                    "    border-width: 2px;\n"
-                   "    border-radius: 5px;\n"
+                   "    border-radius: 0;\n"
                    "}\n");
 #endif
 
