@@ -1,15 +1,32 @@
-name: GitHub to GitLab Sync
+name: Mirror to GitLab
+
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    tags: ['**']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    concurrency:
+      group: gitlab-mirror
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: FahimFBA/github-to-gitlab-sync@v1.0.0
+
+      - uses: FahimFBA/github-to-gitlab-sync@v1
         with:
-          gitlab-token: ${{ glpat-2QQG5c0h_N4VTzXlfkiLWWM6MQpvOjEKdToydGJnNg8.01.170gmgmf0 }}
+          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
           gitlab-repo: kafudz/pcmanfm
+          branches: all
+          sync-tags: true
+          # Keep GitLab-only branches/tags; enable only if this is a strict mirror.
+          prune: false
