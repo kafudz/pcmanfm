@@ -1422,10 +1422,20 @@ static void on_side_pane_destroy(GtkWidget *widget, FmTabPage *page)
 
 /* Give every icon in the side pane some room before its label. The views are
  * created by libfm (and recreated when the mode changes), so find the tree
- * views and the pixbuf renderers instead of assuming a layout. Both the gap
- * inside a column and the renderer padding are set, so it works whether libfm
- * packs icon and text into one column or into separate ones. */
-#define SIDE_PANE_ICON_GAP 6
+ * views and the pixbuf renderers instead of assuming a layout.
+ *
+ * Two knobs control the icon-to-text distance, and they add up:
+ *   SIDE_PANE_ICON_GAP - spacing GtkTreeViewColumn puts between the cell
+ *                        renderers packed in one column (icon | text);
+ *   SIDE_PANE_ICON_PAD - horizontal padding of each pixbuf renderer. It is
+ *                        applied on both sides of the icon, so it also adds
+ *                        a little left margin.
+ * Icon-to-text distance = GAP + PAD (currently 12 + 3 = 15 px, was 6 + 3).
+ * Setting both makes it work whether libfm packs icon and text into one
+ * column or into separate ones. The values are absolute, so reapplying them
+ * on every "map"/"mode-changed" never accumulates. */
+#define SIDE_PANE_ICON_GAP 12
+#define SIDE_PANE_ICON_PAD 3
 
 static void side_pane_space_columns(GtkTreeView *tv)
 {
@@ -1445,7 +1455,7 @@ static void side_pane_space_columns(GtkTreeView *tv)
 
                 /* keep the vertical padding, only widen the horizontal one */
                 gtk_cell_renderer_get_padding(cell, &xpad, &ypad);
-                gtk_cell_renderer_set_padding(cell, SIDE_PANE_ICON_GAP / 2, ypad);
+                gtk_cell_renderer_set_padding(cell, SIDE_PANE_ICON_PAD, ypad);
             }
         g_list_free(cells);
     }

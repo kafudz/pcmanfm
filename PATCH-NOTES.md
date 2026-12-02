@@ -64,3 +64,10 @@ Before merging upstream, build against the target distribution's GTK/libfm versi
 - Kept insertion-before/after feedback unchanged and avoided tinting the entire file-view background.
 - Uses the active GTK theme's selected color so the indicator follows the user's theme.
 
+
+### Side-pane icon/label spacing
+
+- Increased the icon-to-text distance in the Places and Directory Tree views from about 9 px to 15 px (`SIDE_PANE_ICON_GAP` 12 + `SIDE_PANE_ICON_PAD` 3 in `src/tab-page.c`).
+- Split the two spacing knobs into named constants; previously the renderer padding was derived as `GAP / 2`, so changing one value silently changed the other.
+- Corrected a misleading comment in `src/modern-ui.c`: `-GtkTreeView-horizontal-separator` pads the row edges and does not affect the icon-to-label gap.
+- Not compiled or GUI-tested here (no GTK/libfm development packages available).

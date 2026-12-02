@@ -147,7 +147,9 @@ void pcmanfm_modern_ui_init(void)
                    "    background-color: alpha(@theme_fg_color, 0.10);\n"
                    "}\n");
 
-    /* Compact side-pane rows with enough icon/label separation for scanning. */
+    /* Compact side-pane rows. Note: these separators only pad the row's outer
+     * edges. The icon-to-label gap is set in tab-page.c (SIDE_PANE_ICON_GAP /
+     * SIDE_PANE_ICON_PAD), because CSS cannot reach GtkCellRenderer padding. */
     add_screen_css(screen,
                    ".side-pane treeview.view {\n"
                    "    -GtkTreeView-vertical-separator: 6;\n"
