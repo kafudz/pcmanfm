@@ -1,4 +1,4 @@
-name: Mirror to GitLab
+name: GitHub to GitLab Sync
 on:
   push:
     branches: [main]
@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: FahimFBA/github-to-gitlab-sync@v1
+      - uses: FahimFBA/github-to-gitlab-sync@v1.0.0
         with:
           gitlab-token: ${{ glpat-2QQG5c0h_N4VTzXlfkiLWWM6MQpvOjEKdToydGJnNg8.01.170gmgmf0 }}
           gitlab-repo: kafudz/pcmanfm
