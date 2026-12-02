@@ -1,0 +1,15 @@
+name: Mirror to GitLab
+on:
+  push:
+    branches: [main]
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: FahimFBA/github-to-gitlab-sync@v1
+        with:
+          gitlab-token: ${{ glpat-2QQG5c0h_N4VTzXlfkiLWWM6MQpvOjEKdToydGJnNg8.01.170gmgmf0 }}
+          gitlab-repo: kafudz/pcmanfm
