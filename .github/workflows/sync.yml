@@ -7,6 +7,14 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: >-
+          Force-push, overwriting GitLab refs that have diverged from GitHub.
+          GitLab must allow force push on the protected branch first
+          (Settings > Repository > Protected branches).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,19 +22,24 @@ permissions:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One mirror at a time; a newer run waits instead of cancelling a push that
+    # is already half-way through.
     concurrency:
       group: gitlab-mirror
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      # All branches and tags are needed, not just the one that triggered us.
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: FahimFBA/github-to-gitlab-sync@v1
-        with:
-          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
-          gitlab-repo: kafudz/pcmanfm
-          branches: all
-          sync-tags: true
-          # Keep GitLab-only branches/tags; enable only if this is a strict mirror.
-          prune: false
+      # Plain `git push` instead of a third-party action: nothing but this
+      # repository's own script ever sees the GitLab token, and a rejected ref
+      # is reported with the reason and the fix instead of a bare failure.
+      - name: Push branches and tags to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_REPO: kafudz/pcmanfm
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+        run: bash .github/scripts/mirror-to-gitlab.sh
