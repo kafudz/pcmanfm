@@ -81,7 +81,9 @@ struct _FmTabPage
     int sort_by;
 #endif
     guint view_mode;
-    gboolean show_hidden : 1;
+    /* unsigned: a signed 1-bit gboolean reads back as -1 when TRUE, which
+       breaks comparisons against other gboolean values */
+    guint show_hidden : 1;
     gboolean own_config : 1;
     gboolean busy : 1;
     guint update_scroll_id;

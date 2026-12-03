@@ -1308,6 +1308,11 @@ static void on_show_hidden(GtkToggleAction* act, FmMainWin* win)
 
     active = gtk_toggle_action_get_active(act);
     fm_tab_page_set_show_hidden(fm_tab_page_get_active_subpage(page), active);
+    /* ShowHidden is not saved to the config, but it is the session-wide
+       default for folders opened afterwards.  Record it here as well because
+       fm_tab_page_set_show_hidden() updates page->show_hidden before touching
+       the view, so "filter-changed" cannot tell that the user changed it. */
+    app_config->show_hidden = active;
 }
 
 static void on_fullscreen(GtkToggleAction* act, FmMainWin* win)
@@ -2333,12 +2338,12 @@ static void on_folder_view_filter_changed(FmFolderView* fv, FmMainWin* win)
                                                page->sort_by, -1,
                                                active, NULL);
         }
-        else
-        {
-            /* kept for this session only, it is never written to the config */
-            app_config->show_hidden = active;
-        }
     }
+    /* ShowHidden is kept for this session only and is never written to the
+       config.  Update it even when page->show_hidden already matched, e.g.
+       when the main menu changed the view: otherwise the session default
+       would keep the old value and re-show hidden files in the next folder. */
+    app_config->show_hidden = active;
 }
 #endif
 
