@@ -1047,6 +1047,7 @@ static void fm_main_win_destroy(GtkObject *object)
         g_signal_handlers_disconnect_by_func(app_config, on_toolsbar_changed, win);
         g_signal_handlers_disconnect_by_func(app_config, on_statusbar_changed, win);
         g_signal_handlers_disconnect_by_func(app_config, on_always_show_tabs_changed, win);
+        g_signal_handlers_disconnect_by_func(app_config, on_pane_count_changed, win);
 
         gtk_window_group_remove_window(win->win_group, GTK_WINDOW(win));
         g_object_unref(win->win_group);
@@ -2475,6 +2476,15 @@ static void on_notebook_page_removed(GtkNotebook* nb, GtkWidget* page, guint num
 
     g_debug("FmMainWin[%p]: removed page %u[%p](view=%p); %u pages left", win,
             num, page, folder_view, gtk_notebook_get_n_pages(nb));
+
+    /* The page is leaving this window.  Give its docked location bar back to
+     * its own pane now, while both the window slot and the page are alive.
+     * Otherwise, when this was the last tab, the window is destroyed below
+     * from inside gtk_notebook_remove_page() and takes the slot (and the
+     * location bar docked in it) with it; fm_tab_page_destroy() would then
+     * touch the already destroyed widget. */
+    if (tab_page->dock_slot)
+        fm_tab_page_dock_location(tab_page, NULL);
     /* disconnect from previous active page */
     g_signal_handlers_disconnect_by_func(tab_page,
                                          on_tab_page_splitter_pos_changed, win);
